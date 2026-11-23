@@ -114,6 +114,10 @@ export function CampaignWizard({
       setError("Please select a cancer type");
       return;
     }
+    if (step === 1 && !formData.hospitalName.trim()) {
+      setError("Hospital name is required");
+      return;
+    }
     if (step === 2) {
       if (!formData.title || formData.title.length < 10) {
         setError("Title must be at least 10 characters");
@@ -176,15 +180,22 @@ export function CampaignWizard({
   return (
     <div>
       {/* Step indicator */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-start mb-8">
         {steps.map((s, i) => (
-          <div key={s.label} className="flex items-center">
-            <div
+          <div key={s.label} className={cn("flex items-start", i < steps.length - 1 && "flex-1")}>
+            <div className="flex flex-col items-center gap-1.5">
+            <button
+              type="button"
+              disabled={i >= step}
+              onClick={() => setStep(i)}
+              aria-label={`${s.label}${i < step ? " (completed, go back)" : ""}`}
+              aria-current={i === step ? "step" : undefined}
               className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium transition-colors",
+                "w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-sm font-medium transition-colors",
                 i <= step
                   ? "bg-varak-primary text-white"
-                  : "bg-muted text-muted-foreground"
+                  : "bg-muted text-muted-foreground border border-border",
+                i < step && "cursor-pointer hover:bg-varak-primary-dark"
               )}
             >
               {i < step ? (
@@ -192,12 +203,16 @@ export function CampaignWizard({
               ) : (
                 <s.icon className="h-4 w-4" />
               )}
+            </button>
+              <span className={cn("text-[11px] sm:text-xs text-center w-14 sm:w-20", i === step ? "font-semibold text-foreground" : "text-muted-foreground", i !== step && "hidden sm:block")}>
+                {s.label}
+              </span>
             </div>
             {i < steps.length - 1 && (
               <div
                 className={cn(
-                  "h-0.5 w-8 sm:w-16 mx-1",
-                  i < step ? "bg-varak-primary" : "bg-muted"
+                  "h-0.5 flex-1 mx-2 mt-5",
+                  i < step ? "bg-varak-primary" : "bg-border"
                 )}
               />
             )}
@@ -211,8 +226,8 @@ export function CampaignWizard({
         </p>
         <h2 className="font-heading text-xl mb-6">{steps[step].label}</h2>
 
-        {error && (
-          <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-600 text-sm">
+        {error && step !== 0 && (
+          <div role="alert" className="mb-4 p-3 rounded-xl bg-red-50 text-red-600 text-sm">
             {error}
           </div>
         )}
@@ -221,38 +236,62 @@ export function CampaignWizard({
         {step === 0 && (
           <div className="space-y-4">
             <div>
-              <Label>Patient&apos;s Name *</Label>
+              <Label htmlFor="beneficiaryName">Patient&apos;s Name <span className="text-red-600">*</span></Label>
               <Input
+                id="beneficiaryName"
+                autoFocus
+                autoComplete="off"
                 value={formData.beneficiaryName}
                 onChange={(e) => update("beneficiaryName", e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && next()}
                 placeholder="Full name of the patient"
-                className="mt-1"
+                aria-invalid={!!error}
+                aria-describedby={error ? "beneficiaryName-error" : undefined}
+                className={cn("mt-1", error && "border-red-500")}
               />
+              {error && (
+                <p id="beneficiaryName-error" role="alert" className="text-xs text-red-600 mt-1">
+                  Please enter the patient&apos;s name
+                </p>
+              )}
             </div>
             <div>
-              <Label>Relationship</Label>
-              <Select
-                value={formData.beneficiaryRelation}
-                onValueChange={(v) => update("beneficiaryRelation", v)}
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Your relationship to the patient" />
-                </SelectTrigger>
-                <SelectContent>
-                  {relationships.map((r) => (
-                    <SelectItem key={r} value={r}>{r}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label id="relation-label">Your relationship to the patient <span className="text-muted-foreground font-normal">(optional)</span></Label>
+              <div role="group" aria-labelledby="relation-label" className="mt-2 flex flex-wrap gap-2">
+                {relationships.map((r) => {
+                  const on = formData.beneficiaryRelation === r;
+                  return (
+                    <button
+                      key={r}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => update("beneficiaryRelation", on ? "" : r)}
+                      className={cn(
+                        "px-4 py-2 rounded-full border text-sm transition-colors",
+                        on
+                          ? "bg-varak-primary text-white border-varak-primary"
+                          : "bg-white hover:border-varak-primary"
+                      )}
+                    >
+                      {r}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div>
-              <Label>Patient&apos;s Age</Label>
+              <Label htmlFor="beneficiaryAge">Patient&apos;s Age <span className="text-muted-foreground font-normal">(optional)</span></Label>
               <Input
+                id="beneficiaryAge"
                 type="number"
+                inputMode="numeric"
+                min={0}
+                max={120}
                 value={formData.beneficiaryAge}
                 onChange={(e) => update("beneficiaryAge", e.target.value)}
-                placeholder="Age"
-                className="mt-1"
+                onKeyDown={(e) => e.key === "Enter" && next()}
+                placeholder="e.g., 42"
+                className="mt-1 max-w-40 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
             </div>
             {isSignedIn ? (
@@ -286,7 +325,7 @@ export function CampaignWizard({
               </Select>
             </div>
             <div>
-              <Label>Hospital Name</Label>
+              <Label>Hospital Name <span className="text-red-600">*</span></Label>
               <Input
                 value={formData.hospitalName}
                 onChange={(e) => update("hospitalName", e.target.value)}

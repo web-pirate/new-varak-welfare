@@ -219,9 +219,9 @@ const keyframe = (list, p) => {
  * Mounts the stepper into an element that already contains STEPPER_HTML.
  * onDonate(amount) is called when the give button is pressed.
  */
-export function mountStepper(root, onDonate) {
+export function mountStepper(root, onDonate, initialAmount) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const START = reduce ? SUGGESTED : MIN;
+  const START = initialAmount >= MIN ? initialAmount : reduce ? SUGGESTED : MIN; // a chosen amount skips the intro
   const $ = (s) => root.querySelector(s);
   const el = (id) => root.querySelector("#" + id);
   let amount = START;
@@ -435,7 +435,7 @@ export function mountStepper(root, onDonate) {
     if (dir > 0) { plusTurn += 90; $("#plus .icon").style.transform = `rotate(${plusTurn}deg)`; }
     else { const ic = $("#minus .icon"); ic.classList.remove("squash"); void ic.offsetWidth; ic.classList.add("squash"); }
   }
-  const hintText = () => (amount >= LAST_STAGE ? `All ${STEPS} stages reached. You can keep going.` : "₹100 per step");
+  const hintText = () => (amount >= LAST_STAGE ? "Max stage reached. Keep going!" : "₹100 per step");
   let hintTimer = 0;
   function limitFeedback() {
     amountEl.classList.remove("shake"); void amountEl.offsetWidth; amountEl.classList.add("shake");
@@ -539,7 +539,7 @@ export function mountStepper(root, onDonate) {
   cta.addEventListener("click", () => { if (cta.getAttribute("aria-disabled") !== "true") onDonate(amount); });
 
   /* ---------- Intro: she starts alone, then help arrives up to the suggested gift ---------- */
-  let introTimer = 0, introDone = reduce, io;
+  let introTimer = 0, introDone = reduce || initialAmount >= MIN, io;
   function stopIntro() { introDone = true; clearTimeout(introTimer); io?.disconnect(); }
   if (!introDone) {
     io = new IntersectionObserver((entries) => {

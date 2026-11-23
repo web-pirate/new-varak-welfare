@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Heart } from "lucide-react";
 
 // Main photo plus thumbnails when a campaign has more than one.
@@ -9,10 +10,9 @@ export function CampaignGallery({ images, alt }: { images: string[]; alt: string
   const shown = images[Math.min(current, images.length - 1)];
   return (
     <div>
-      <div className="aspect-video overflow-hidden border border-border/50 bg-white">
+      <div className="relative aspect-video overflow-hidden border border-border/50 bg-white">
         {shown ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={shown} alt={alt} className="h-full w-full object-cover" />
+          <Image src={shown} alt={alt} fill priority sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-varak-primary/10 to-varak-gold/10">
             <Heart className="h-16 w-16 text-varak-primary/30" />
@@ -28,10 +28,9 @@ export function CampaignGallery({ images, alt }: { images: string[]; alt: string
                 onClick={() => setCurrent(i)}
                 aria-label={`Show photo ${i + 1} of ${images.length}`}
                 aria-current={i === current}
-                className={`block w-full border-2 ${i === current ? "border-varak-primary" : "border-transparent"}`}
+                className={`relative block aspect-[4/3] w-full border-2 ${i === current ? "border-varak-primary" : "border-transparent"}`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" className="aspect-[4/3] w-full object-cover" />
+                <Image src={url} alt="" fill sizes="(min-width: 640px) 12vw, 25vw" className="object-cover" />
               </button>
             </li>
           ))}

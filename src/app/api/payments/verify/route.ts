@@ -32,10 +32,6 @@ export async function POST(req: NextRequest) {
       razorpay_payment_id,
       razorpay_signature
     );
-    if (!donationId) {
-      return NextResponse.json({ error: "Donation not found" }, { status: 404 });
-    }
-
     return NextResponse.json({ success: true, donationId });
   } catch (error) {
     console.error("Verify payment error:", error instanceof Error ? error.message : "unknown");

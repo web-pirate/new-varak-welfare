@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Heart, Target, Eye, Users, Shield, Award } from "lucide-react";
+import { DUMMY_STATS } from "@/lib/dummy-stats";
+import { NGO_80G_NO, NGO_DARPAN_ID, NGO_PAN, NGO_REG_NO } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -76,6 +78,34 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Verify us */}
+      <section className="py-16 bg-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="font-heading text-3xl text-center mb-3">Check us yourself</h2>
+          <p className="text-center text-muted-foreground mb-8">
+            Varak is registered as Varak Welfare Society. These numbers are on our certificates.
+          </p>
+          <dl className="grid sm:grid-cols-2 gap-4 text-sm">
+            {[
+              ["Society registration no.", NGO_REG_NO],
+              ["NGO Darpan ID (NITI Aayog)", NGO_DARPAN_ID],
+              ["PAN", NGO_PAN],
+              ["80G URN", NGO_80G_NO],
+            ].map(([label, value]) => (
+              <div key={label} className="border border-border/60 p-4">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-semibold mt-1">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-center text-sm mt-6">
+            <a href="https://ngodarpan.gov.in" target="_blank" rel="noopener noreferrer" className="underline">
+              Look up the Darpan ID on the government NGO portal
+            </a>
+          </p>
+        </div>
+      </section>
+
       {/* Values */}
       <section className="py-16 bg-varak-cream">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -104,10 +134,10 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
-              { value: "5.5M+", label: "Users" },
-              { value: "₹100Cr+", label: "Funds Raised" },
-              { value: "10,000+", label: "Campaigns" },
-              { value: "750+", label: "Districts Covered" },
+              { value: DUMMY_STATS.donors, label: "Donors" },
+              { value: DUMMY_STATS.raised, label: "Funds Raised" },
+              { value: DUMMY_STATS.campaigns, label: "Campaigns" },
+              { value: DUMMY_STATS.districts, label: "Districts Covered" },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="text-3xl md:text-4xl font-heading text-varak-gold">

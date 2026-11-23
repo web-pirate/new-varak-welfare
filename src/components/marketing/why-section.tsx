@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { DUMMY_STATS } from "@/lib/dummy-stats";
 import {
   Shield,
   Heart,
@@ -42,7 +43,7 @@ const reasons = [
     icon: CreditCard,
     title: "0% Platform Fee",
     description:
-      "Every rupee goes directly to the patient. We sustain through voluntary tips and partnerships.",
+      "Every rupee goes directly to the patient. Varak is a non-profit society and takes no cut and asks for no tip.",
     ribbon: "#C2553A",
   },
   {
@@ -70,12 +71,12 @@ const reasons = [
     icon: Heart,
     title: "Cancer Focused",
     description:
-      "Specialized in 24+ cancer types across 750+ districts in India.",
+      `Specialized in 24+ cancer types across ${DUMMY_STATS.districts} districts in India.`,
     ribbon: "#E87040",
   },
   {
     icon: Users,
-    title: "5.5M+ Community",
+    title: `${DUMMY_STATS.donors} Community`,
     description:
       "Join donors, fundraisers, and NGOs united against cancer.",
     ribbon: "#6B8DB2",

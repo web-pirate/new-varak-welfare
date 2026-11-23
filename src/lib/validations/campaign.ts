@@ -9,7 +9,7 @@ export const campaignCreateSchema = z.object({
   beneficiaryRelation: z.string().optional(),
   beneficiaryAge: z.coerce.number().min(0).max(120).optional(),
   cancerTypeId: z.string().min(1, "Please select a cancer type"),
-  hospitalName: z.string().optional(),
+  hospitalName: z.string().trim().min(1, "Hospital name is required"),
   hospitalCity: z.string().optional(),
   stateId: z.string().optional(),
   districtId: z.string().optional(),

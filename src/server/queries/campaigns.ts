@@ -1,3 +1,4 @@
+import { isOwnerOrAdmin } from "@/lib/file-access";
 import { prisma } from "@/lib/prisma";
 import { slugId } from "@/lib/slug";
 import type { CampaignFilters, PaginatedResponse, CampaignWithRelations } from "@/types";
@@ -96,6 +97,13 @@ export async function getCampaigns(
 
 // Exact slug first. If the readable part is stale or mistyped, the id at the end still finds the campaign.
 export async function getCampaignBySlug(slug: string) {
+  const campaign = await findCampaign(slug);
+  if (!campaign || campaign.status === "APPROVED" || campaign.status === "COMPLETED") return campaign;
+  // Pending, rejected or suspended: only the owner and staff may see it
+  return (await isOwnerOrAdmin(campaign.createdBy.clerkId)) ? campaign : null;
+}
+
+async function findCampaign(slug: string) {
   const exact = await loadCampaign(slug);
   if (exact) return exact;
   const id = slugId(slug);
@@ -112,6 +120,7 @@ async function loadCampaign(slug: string) {
       createdBy: {
         select: {
           id: true,
+          clerkId: true,
           firstName: true,
           lastName: true,
           avatarUrl: true,
@@ -147,6 +156,8 @@ async function loadCampaign(slug: string) {
   });
 
   if (campaign) {
+    // Anonymous donors: never let the name leave the server
+    campaign.donations = campaign.donations.map((d) => (d.isAnonymous ? { ...d, donorName: null } : d));
     await prisma.campaign.update({
       where: { slug },
       data: { viewCount: { increment: 1 } },
@@ -177,12 +188,13 @@ export async function getDistricts(stateId: string) {
 
 export async function getRecentDonations(limit = 10) {
   try {
-    return await prisma.donation.findMany({
+    const rows = await prisma.donation.findMany({
       where: { status: "COMPLETED" },
       select: {
         id: true,
         amount: true,
         donorName: true,
+        donorCity: true,
         isAnonymous: true,
         createdAt: true,
         campaign: {
@@ -192,6 +204,8 @@ export async function getRecentDonations(limit = 10) {
       orderBy: { createdAt: "desc" },
       take: limit,
     });
+    // Anonymous donors: no name or city in the page data
+    return rows.map((d) => (d.isAnonymous ? { ...d, donorName: null, donorCity: null } : d));
   } catch {
     return [];
   }

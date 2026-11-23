@@ -66,7 +66,7 @@ export function Header({ menuItems }: { menuItems: NavItem[] }) {
                 <span className="font-heading text-2xl text-foreground tracking-tight block leading-tight">
                   Varak
                 </span>
-                <span className="text-[11px] font-medium text-muted-foreground tracking-[0.08em] uppercase leading-none">
+                <span className="text-xs font-medium text-muted-foreground tracking-[0.08em] uppercase leading-none">
                   Cancer Welfare
                 </span>
               </div>

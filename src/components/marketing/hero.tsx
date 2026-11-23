@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { DUMMY_STATS } from "@/lib/dummy-stats";
+import { useRef } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -38,40 +39,6 @@ function RibbonSVG({ className }: { className?: string }) {
   );
 }
 
-function AnimatedCounter({ target, suffix = "" }: { target: number; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const hasAnimated = useRef(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasAnimated.current) {
-          hasAnimated.current = true;
-          const duration = 2000;
-          const steps = 60;
-          const increment = target / steps;
-          let current = 0;
-          const timer = setInterval(() => {
-            current += increment;
-            if (current >= target) {
-              setCount(target);
-              clearInterval(timer);
-            } else {
-              setCount(Math.floor(current));
-            }
-          }, duration / steps);
-        }
-      },
-      { threshold: 0.5 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [target]);
-
-  return <span ref={ref}>{count}{suffix}</span>;
-}
-
 /* Ribbon color dots representing cancer types */
 const ribbonColors = [
   { color: "#E8618C", label: "Breast" },
@@ -85,9 +52,9 @@ const ribbonColors = [
 ];
 
 const heroStats = [
-  { value: 0, suffix: "%", label: "Platform Fee", sublabel: "All to patient", icon: Sparkles, color: "#C2553A" },
-  { value: 50, suffix: "Cr+", label: "Funds Raised", sublabel: "", icon: Heart, color: "#E8618C" },
-  { value: 5.5, suffix: "M+", label: "Lives Touched", sublabel: "", icon: Shield, color: "#D4A843" },
+  { display: "0%", label: "Platform Fee", sublabel: "All to patient", icon: Sparkles, color: "#C2553A" },
+  { display: DUMMY_STATS.raised, label: "Funds Raised", sublabel: "", icon: Heart, color: "#E8618C" },
+  { display: DUMMY_STATS.campaigns, label: "Campaigns Funded", sublabel: "", icon: Shield, color: "#D4A843" },
 ];
 
 export function Hero() {
@@ -168,7 +135,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className="font-heading text-[2.75rem] sm:text-[3.5rem] md:text-[4rem] lg:text-[4.5rem] xl:text-[5rem] leading-[1.05] tracking-tight text-foreground mb-6"
+              className="font-heading text-step-5 leading-[1.05] tracking-tight text-foreground mb-6"
             >
               Every life{" "}
               <br className="hidden sm:block" />
@@ -254,26 +221,7 @@ export function Hero() {
                       </div>
                       <div>
                         <div className="text-base font-heading text-foreground tracking-tight leading-none">
-                          {stat.value === 5.5 ? (
-                            <span>
-                              5.5
-                              <span className="text-varak-gold text-xs">
-                                M+
-                              </span>
-                            </span>
-                          ) : stat.value === 0 ? (
-                            <span>
-                              0
-                              <span className="text-varak-pink text-xs">%</span>
-                            </span>
-                          ) : (
-                            <span>
-                              <AnimatedCounter target={stat.value} />
-                              <span className="text-varak-pink text-xs">
-                                Cr+
-                              </span>
-                            </span>
-                          )}
+                          {stat.display}
                         </div>
                         <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider mt-0.5">
                           {stat.label}

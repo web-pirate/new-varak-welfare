@@ -84,7 +84,7 @@ export function PhotoGalleryUpload({
             <li key={`${url}-${i}`} className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt={`Patient photo ${i + 1}`} className="aspect-[4/3] w-full border border-border object-cover" />
-              {i === 0 && <span className="absolute left-1 top-1 bg-varak-primary px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Cover</span>}
+              {i === 0 && <span className="absolute left-1 top-1 bg-varak-primary px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">Cover</span>}
               {!disabled && (
                 <div className="mt-1 flex flex-wrap gap-1">
                   <Button type="button" variant="outline" className={small} aria-label={`Adjust photo ${i + 1}`} title="Adjust" onClick={() => setAdjusting(i)}>

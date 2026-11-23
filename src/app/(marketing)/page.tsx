@@ -15,18 +15,16 @@ import {
   getCancerTypes,
   getFeaturedCampaigns,
   getRecentDonations,
-  getPlatformStats,
 } from "@/server/queries/campaigns";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [cancerTypes, featuredCampaigns, recentDonations, platformStats] =
+  const [cancerTypes, featuredCampaigns, recentDonations] =
     await Promise.all([
       getCancerTypes(),
       getFeaturedCampaigns(6),
       getRecentDonations(10),
-      getPlatformStats(),
     ]);
 
   return (
@@ -51,7 +49,7 @@ export default async function HomePage() {
       <LiveDonationTicker
         donations={recentDonations.map((d) => ({ ...d, amount: Number(d.amount) }))}
       />
-      <ImpactCounterStrip platformStats={platformStats} />
+      <ImpactCounterStrip />
       <CausesSection cancerTypes={cancerTypes} />
       <WhySection />
       <SuccessStories />

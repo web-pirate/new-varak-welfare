@@ -23,7 +23,7 @@ export default async function MarketingLayout({
           })),
         }))}
       />
-      <main className="min-h-screen pt-16 md:pt-20">{children}</main>
+      <main id="main-content" className="min-h-screen pt-16 md:pt-20">{children}</main>
       <Footer />
     </>
   );

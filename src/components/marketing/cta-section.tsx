@@ -100,7 +100,7 @@ export function CTASection() {
                 </motion.span>
               ))}
             </div>
-            <p className="text-white/40 text-xs mt-2.5">
+            <p className="text-white/65 text-xs mt-2.5">
               Anyone can start a fundraiser for a cancer patient. It takes 5
               minutes.
             </p>
@@ -115,7 +115,7 @@ export function CTASection() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.4 + i * 0.04 }}
-                className="text-[11px] bg-white/5 text-white/50 px-2 py-0.5"
+                className="text-xs bg-white/5 text-white/70 px-2 py-0.5"
               >
                 {tag}
               </motion.span>

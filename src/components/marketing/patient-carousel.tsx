@@ -8,14 +8,14 @@ const patients = [
   {
     name: "Priya Sharma",
     age: 34,
-    type: "Breast Cancer",
-    color: "#E8618C",
+    type: "Blood Cancer",
+    color: "#E87040",
     image: "/patients/priya.jpg",
     story:
-      "A mother of two from Jaipur, Priya completed 6 cycles of chemo thanks to 342 donors who believed in her fight.",
-    raised: "₹4.2L",
-    goal: "₹5L",
-    progress: 84,
+      "A mother of two from Jaipur, Priya beat leukemia thanks to 847 donors who believed in her fight.",
+    raised: "₹12L",
+    goal: "₹12L",
+    progress: 100,
   },
   {
     name: "Rajesh Kumar",
@@ -151,7 +151,7 @@ export function PatientCarousel() {
               </p>
 
               <div className="space-y-1.5">
-                <div className="flex justify-between text-[11px]">
+                <div className="flex justify-between text-xs">
                   <span className="font-semibold text-foreground">
                     {patient.raised} raised
                   </span>

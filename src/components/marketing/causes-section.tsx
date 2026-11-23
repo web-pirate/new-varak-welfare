@@ -146,7 +146,7 @@ export function CausesSection({
                           {type.description}
                         </p>
                       )}
-                      <span className="inline-block mt-2 text-[11px] font-medium text-varak-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="inline-block mt-2 text-xs font-medium text-varak-primary md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 transition-opacity">
                         View campaigns &rarr;
                       </span>
                     </div>

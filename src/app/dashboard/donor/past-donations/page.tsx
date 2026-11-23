@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency, timeAgo } from "@/lib/utils";
 import { DonationStamp } from "@/components/campaigns/donation-stamp";
+import { Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export default async function DonorPastDonationsPage() {
@@ -82,6 +83,7 @@ export default async function DonorPastDonationsPage() {
                   <th className="text-right p-4 font-medium">Amount</th>
                   <th className="text-center p-4 font-medium">Status</th>
                   <th className="text-right p-4 font-medium">Date</th>
+                  <th className="text-right p-4 font-medium">Receipt</th>
                 </tr>
               </thead>
               <tbody>
@@ -110,6 +112,18 @@ export default async function DonorPastDonationsPage() {
                     </td>
                     <td className="p-4 text-right text-muted-foreground">
                       {timeAgo(d.createdAt)}
+                    </td>
+                    <td className="p-4 text-right">
+                      {d.status === "COMPLETED" && (
+                        <a
+                          href={`/api/donations/${d.id}/receipt`}
+                          download
+                          className="inline-flex items-center gap-1 text-varak-primary hover:underline font-medium"
+                        >
+                          <Download className="h-4 w-4" />
+                          Receipt
+                        </a>
+                      )}
                     </td>
                   </tr>
                 ))}

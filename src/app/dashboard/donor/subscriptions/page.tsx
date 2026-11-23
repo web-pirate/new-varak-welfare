@@ -19,8 +19,13 @@ export default async function DonorSubscriptionsPage() {
     where: { userId: user.id },
     include: {
       plan: true,
+      payments: { orderBy: { createdAt: "desc" }, take: 12 }, // latest 12 charges each
     },
     orderBy: { createdAt: "desc" },
+  });
+  const total = await prisma.subscriptionPayment.aggregate({
+    where: { subscription: { userId: user.id } },
+    _sum: { amount: true },
   });
 
   const statusColor: Record<string, string> = {
@@ -35,6 +40,12 @@ export default async function DonorSubscriptionsPage() {
       <h1 className="font-heading text-2xl md:text-3xl mb-6">
         My Subscriptions
       </h1>
+      {subscriptions.length > 0 && (
+        <p className="text-sm text-muted-foreground mb-6 -mt-3">
+          Given so far through monthly giving:{" "}
+          <strong className="text-foreground">{formatCurrency(Number(total._sum.amount ?? 0))}</strong>
+        </p>
+      )}
 
       {subscriptions.length === 0 ? (
         <div className="bg-white rounded-2xl p-12 border border-border/50 text-center">
@@ -82,6 +93,25 @@ export default async function DonorSubscriptionsPage() {
                 >
                   {sub.status}
                 </Badge>
+              </div>
+              <div className="mt-4 border-t border-border/50 pt-3">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+                  Payment history
+                </h4>
+                {sub.payments.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No payments yet.</p>
+                ) : (
+                  <ul className="divide-y divide-border/50 text-sm">
+                    {sub.payments.map((p) => (
+                      <li key={p.id} className="flex justify-between py-1.5">
+                        <span className="text-muted-foreground">
+                          {new Date(p.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                        </span>
+                        <span className="font-medium">{formatCurrency(Number(p.amount))}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           ))}

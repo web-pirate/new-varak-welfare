@@ -7,12 +7,19 @@ export const metadata: Metadata = {
   description: "Become a monthly donor and provide sustained support to cancer patients. Small monthly donations create lasting impact.",
 };
 
-export default function MonthlyGivingPage() {
+export default async function MonthlyGivingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const params = await searchParams;
+  const n = Number(params.amount);
+  const initialAmount = Number.isInteger(n) && n >= 100 && n <= 500000 ? n : undefined;
   return (
     <div>
       <section className="pt-4 pb-16 md:pb-24 bg-gradient-to-b from-varak-cream to-background">
         <div className="px-4 sm:px-6 lg:px-8">
-          <MonthlyGivingStepper />
+          <MonthlyGivingStepper initialAmount={initialAmount} autoPay={params.pay === "1"} />
         </div>
       </section>
 

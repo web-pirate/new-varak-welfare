@@ -14,7 +14,8 @@ import {
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL } from "@/lib/contact";
+import { DUMMY_STATS } from "@/lib/dummy-stats";
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL, NGO_80G_NO, NGO_DARPAN_ID, NGO_PAN, NGO_REG_NO } from "@/lib/contact";
 
 const causes = [
   "Breast Cancer",
@@ -106,7 +107,7 @@ export function Footer() {
               <Image src="/logo.png" alt="Varak" width={56} height={56} className="w-14 h-14" />
               <div>
                 <span className="font-heading text-2xl">Varak</span>
-                <span className="text-xs text-white/40 block -mt-1">
+                <span className="text-xs text-white/65 block -mt-1">
                   Cancer Welfare Society
                 </span>
               </div>
@@ -116,19 +117,22 @@ export function Footer() {
               every life deserves a fighting chance against cancer, with 0%
               platform fee. Every ribbon color, every cancer type.
             </p>
+            <p className="text-white/45 text-xs mb-6">
+              Registered as Varak Welfare Society · Reg. No. {NGO_REG_NO} · NGO Darpan ID {NGO_DARPAN_ID} · PAN {NGO_PAN} · 80G URN {NGO_80G_NO}
+            </p>
 
             {/* Stats */}
             <div className="flex gap-6 mb-6">
               <div>
-                <div className="text-2xl font-heading text-varak-warm-wash">5.5M+</div>
-                <div className="text-xs text-white/30">Users</div>
+                <div className="text-2xl font-heading text-varak-warm-wash">{DUMMY_STATS.donors}</div>
+                <div className="text-xs text-white/30">Donors</div>
               </div>
               <div>
-                <div className="text-2xl font-heading text-varak-pink">₹100Cr+</div>
+                <div className="text-2xl font-heading text-varak-pink">{DUMMY_STATS.raised}</div>
                 <div className="text-xs text-white/30">Raised</div>
               </div>
               <div>
-                <div className="text-2xl font-heading text-varak-gold">10K+</div>
+                <div className="text-2xl font-heading text-varak-gold">{DUMMY_STATS.campaigns}</div>
                 <div className="text-xs text-white/30">Campaigns</div>
               </div>
             </div>
@@ -151,7 +155,7 @@ export function Footer() {
               href="https://www.google.com/preferences/source?q=varakwelfare.org"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1 border border-white/15 px-2 py-0.5 text-[10px] text-white/60 hover:bg-white/5 hover:text-white transition-colors"
+              className="mt-4 inline-flex items-center gap-1 border border-white/15 px-2 py-0.5 text-xs text-white/75 hover:bg-white/5 hover:text-white transition-colors"
             >
               <Star className="h-3 w-3 text-varak-gold" />
               Preferred source on Google

@@ -25,3 +25,16 @@ test("turnstile: needs a token and a matching action, fails closed on errors", a
     delete process.env.TURNSTILE_SECRET_KEY;
   }
 });
+
+import { toNotes, fromNotes } from "./donation-notes.ts";
+
+test("donation notes round-trip and reject a charge that does not match", () => {
+  const notes = toNotes({ campaignId: "c1", campaignTitle: "T", amount: 500, tipAmount: 50, isAnonymous: true, donorName: "Asha", donorCity: "Pune" });
+  const d = fromNotes(notes, 55000);
+  assert.equal(d.campaignId, "c1");
+  assert.equal(d.isAnonymous, true);
+  assert.equal(d.donorName, "Asha");
+  assert.equal(d.donorCity, "Pune");
+  assert.throws(() => fromNotes(notes, 50000), /does not match/);
+  assert.throws(() => fromNotes({}, 100), /no donation details/);
+});

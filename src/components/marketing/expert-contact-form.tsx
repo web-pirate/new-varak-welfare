@@ -1,5 +1,6 @@
 "use client";
 
+import { DUMMY_STATS } from "@/lib/dummy-stats";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Shield, Clock, HeartHandshake, CheckCircle2 } from "lucide-react";
@@ -47,7 +48,7 @@ export function ExpertContactForm() {
               </span>
             </h2>
             <p className="text-muted-foreground text-lg leading-relaxed mb-8">
-              Our team has helped 10,000+ families navigate medical fundraising.
+              Our team has helped {DUMMY_STATS.campaigns} families navigate medical fundraising.
               Whether you&apos;re unsure where to start, worried about the
               process, or just want someone to talk to &mdash; we&apos;re here.
             </p>

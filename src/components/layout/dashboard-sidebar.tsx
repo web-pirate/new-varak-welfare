@@ -71,19 +71,18 @@ export function DashboardSidebar({
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  let navItems: NavItem[];
-  let dashTitle: string;
-
-  if (["ADMIN", "SUPER_ADMIN"].includes(role)) {
-    navItems = adminNav;
-    dashTitle = "Admin Dashboard";
-  } else if (role === "FUNDRAISER" || role === "NGO_ADMIN") {
-    navItems = fundraiserNav;
-    dashTitle = "Fundraiser Dashboard";
-  } else {
-    navItems = donorNav;
-    dashTitle = "Donor Dashboard";
-  }
+  type View = "admin" | "fundraiser" | "donor";
+  const views: Record<View, { nav: NavItem[]; title: string; href: string; label: string }> = {
+    admin: { nav: adminNav, title: "Admin Dashboard", href: "/dashboard/admin", label: "Admin" },
+    fundraiser: { nav: fundraiserNav, title: "Fundraiser Dashboard", href: "/dashboard/fundraiser", label: "Fundraiser" },
+    donor: { nav: donorNav, title: "Donor Dashboard", href: "/dashboard/donor", label: "Donor" },
+  };
+  const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(role);
+  const isFundraiser = role === "FUNDRAISER" || role === "NGO_ADMIN";
+  const allowed: View[] = isAdmin ? ["admin", "fundraiser", "donor"] : isFundraiser ? ["fundraiser", "donor"] : ["donor"];
+  // The URL picks the view (so the switch links work); the role only limits which views are offered
+  const current = allowed.find((v) => pathname.startsWith(views[v].href)) ?? allowed[0];
+  const { nav: navItems, title: dashTitle } = views[current];
 
   const sidebar = (
     <div className="flex flex-col h-full">
@@ -94,6 +93,24 @@ export function DashboardSidebar({
           <span className="font-heading text-xl text-varak-primary">Varak</span>
         </Link>
         <p className="text-xs text-muted-foreground mt-2">{dashTitle}</p>
+        {allowed.length > 1 && (
+          <div role="group" aria-label="Switch dashboard view" className="mt-3 flex border border-border/60 p-0.5">
+            {allowed.map((v) => (
+              <Link
+                key={v}
+                href={views[v].href}
+                onClick={() => setMobileOpen(false)}
+                aria-current={v === current ? "page" : undefined}
+                className={cn(
+                  "flex-1 px-2 py-1.5 text-center text-xs font-medium transition-colors",
+                  v === current ? "bg-varak-primary text-white" : "text-foreground/70 hover:bg-muted hover:text-foreground"
+                )}
+              >
+                {views[v].label}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Nav */}

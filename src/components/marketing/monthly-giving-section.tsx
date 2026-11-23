@@ -6,12 +6,13 @@ import { motion } from "framer-motion";
 import { Heart, Shield, FileText, X, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { DUMMY_STATS } from "@/lib/dummy-stats";
 
 const presets = [
-  { amount: 500, impact: "Provides medicines for 1 week", daily: "~Rs 17/day" },
-  { amount: 1000, impact: "Funds 1 chemo session support", daily: "~Rs 33/day" },
-  { amount: 2500, impact: "Covers a diagnostic test", daily: "~Rs 83/day" },
-  { amount: 5000, impact: "Supports a month of treatment", daily: "~Rs 167/day" },
+  { amount: 150, impact: "Less than a cup of chai a day", daily: "₹5/day" },
+  { amount: 300, impact: "Less than a meal a day", daily: "₹10/day" },
+  { amount: 500, impact: "Most popular", daily: "~₹17/day" },
+  { amount: 1000, impact: "Champion donor", daily: "~₹33/day" },
 ];
 
 const trustBadges = [
@@ -21,7 +22,7 @@ const trustBadges = [
 ];
 
 export function MonthlyGivingSection() {
-  const [selected, setSelected] = useState(1);
+  const [selected, setSelected] = useState(2);
 
   return (
     <section className="relative py-20 bg-varak-cream overflow-hidden">
@@ -42,7 +43,7 @@ export function MonthlyGivingSection() {
             </span>
             <h2 className="font-heading text-3xl md:text-[2.75rem] leading-tight tracking-tight mb-5">
               As little as{" "}
-              <span className="ribbon-gradient-text">Rs 17/day</span>
+              <span className="ribbon-gradient-text">₹5/day</span>
               <br />
               can save a life
             </h2>
@@ -53,7 +54,7 @@ export function MonthlyGivingSection() {
             </p>
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <Heart className="h-4 w-4 text-varak-pink flex-shrink-0" />
-              <span>Join <strong className="text-foreground">2,400+</strong> monthly donors already making a difference</span>
+              <span>Join <strong className="text-foreground">{DUMMY_STATS.monthlyDonors}</strong> monthly donors already making a difference</span>
             </div>
           </motion.div>
 
@@ -80,9 +81,9 @@ export function MonthlyGivingSection() {
                   )}
                 >
                   <div className="text-xl font-heading text-foreground mb-0.5">
-                    Rs {preset.amount.toLocaleString("en-IN")}
+                    ₹{preset.amount.toLocaleString("en-IN")}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">{preset.daily}</div>
+                  <div className="text-xs text-muted-foreground">{preset.daily}</div>
                   <div className="text-xs text-varak-primary font-medium mt-1.5">{preset.impact}</div>
                   {selected === i && (
                     <div className="absolute top-2 right-2 w-5 h-5 bg-varak-primary flex items-center justify-center">
@@ -100,7 +101,7 @@ export function MonthlyGivingSection() {
               size="lg"
               className="w-full bg-varak-primary hover:bg-varak-primary-dark text-white rounded-none h-12 text-base shadow-[0_8px_30px_rgba(194,85,58,0.25)]"
             >
-              <Link href="/monthly-giving">
+              <Link href={`/monthly-giving?amount=${presets[selected].amount}&pay=1`}>
                 Start Monthly Giving
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>

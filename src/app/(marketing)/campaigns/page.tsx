@@ -40,7 +40,7 @@ export default async function CampaignsPage({
               Browse Campaigns
             </h1>
             <p className="text-muted-foreground">
-              {total} verified campaigns helping cancer patients across India
+              {total} open campaigns helping cancer patients across India
             </p>
 
             {/* Filters */}

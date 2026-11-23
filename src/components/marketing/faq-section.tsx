@@ -4,22 +4,24 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Shield, Lock, FileText, BadgeCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { DUMMY_STATS } from "@/lib/dummy-stats";
+import { NGO_80G_NO, NGO_DARPAN_ID, NGO_PAN, NGO_REG_NO } from "@/lib/contact";
 
 const faqs = [
   {
     question: "Is Varak genuine? Can I trust this platform?",
     answer:
-      "Absolutely. Varak Cancer Welfare Society is a registered non-profit organization (Reg. No. under Societies Registration Act). We operate with full transparency — every campaign undergoes 3-tier verification (team review, admin audit, hospital confirmation), all fund transfers are tracked and reported, and our financials are audited annually. We partner with leading hospitals across India and process payments through Razorpay's secure payment gateway. Over 5 lakh donors have trusted us with their contributions.",
+      `Absolutely. Varak Cancer Welfare Society is a registered non-profit organization, registered as Varak Welfare Society (Reg. No. ${NGO_REG_NO}, NGO Darpan ID ${NGO_DARPAN_ID}, PAN ${NGO_PAN}). We operate with full transparency — every campaign undergoes 3-tier verification (team review, admin audit, hospital confirmation), all fund transfers are tracked and reported, and our financials are audited annually. We partner with leading hospitals across India and process payments through Razorpay's secure payment gateway. Over ${DUMMY_STATS.donors} donors have trusted us with their contributions.`,
   },
   {
     question: "How is my money used? Where exactly does it go?",
     answer:
-      "100% of your donation goes directly to the patient's treatment. Here's the fund flow: (1) Your donation is received via Razorpay's secure gateway, (2) Funds are held in a dedicated escrow-like campaign account, (3) Upon withdrawal request, our team verifies with the treating hospital, (4) Funds are transferred directly to the hospital or patient's verified bank account within 24-48 hours. We sustain our operations through voluntary tips from donors and corporate partnerships — never from your donation amount.",
+      "100% of your donation goes directly to the patient's treatment. Here's the fund flow: (1) Your donation is received via Razorpay's secure gateway, (2) Funds are held in a dedicated escrow-like campaign account, (3) Upon withdrawal request, our team verifies with the treating hospital, (4) Funds are transferred directly to the hospital or patient's verified bank account within 24-48 hours. Varak is a non-profit society and never deducts anything from your donation, and there is no tip or platform charge at checkout.",
   },
   {
     question: "How does Varak ensure 0% platform fee?",
     answer:
-      "Varak is a non-profit initiative. We sustain operations through voluntary tips from donors and corporate partnerships. Every rupee donated goes directly to the campaign beneficiary.",
+      "Varak is a non-profit society, not a company. We don't charge a platform fee, and there is no tip or add-on at checkout. The amount you choose is the amount you pay, and every rupee of it goes to the campaign beneficiary (payment gateway charges, if any, are not taken from your donation).",
   },
   {
     question: "How are campaigns verified?",
@@ -29,7 +31,7 @@ const faqs = [
   {
     question: "Can I get tax benefits for my donation?",
     answer:
-      "Yes! Donations made through Varak are eligible for tax deduction under Section 80G of the Income Tax Act. You'll receive a donation receipt with all necessary details for claiming the deduction.",
+      `Yes! Donations made through Varak are eligible for tax deduction under Section 80G of the Income Tax Act (80G Unique Registration No. ${NGO_80G_NO}). You can download your donation receipt, with all the details needed to claim the deduction, from your dashboard under Past Donations. Sign in before you donate so the receipt is saved to your account.`,
   },
   {
     question: "How quickly are funds transferred?",

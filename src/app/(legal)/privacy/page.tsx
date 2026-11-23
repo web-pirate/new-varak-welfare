@@ -12,7 +12,8 @@ export default function PrivacyPage() {
         <h2 className="font-heading text-xl text-foreground">1. Information We Collect</h2>
         <p>We collect personal information including name, email, phone number, and payment details when you create an account, donate, or start a fundraiser.</p>
         <h2 className="font-heading text-xl text-foreground">2. How We Use Information</h2>
-        <p>Your information is used to process donations, verify campaigns, send receipts, and communicate platform updates. We never sell your data to third parties.</p>
+        <p>Your information is used to process donations, verify campaigns, issue receipts, and communicate platform updates. We never sell or share your data with third parties for marketing.</p>
+        <p>Your phone number and email are used only to contact you about your donation and updates about campaigns you supported. We do not make sales or fundraising calls. If you give your PAN for an 80G receipt, it is used only for that receipt and tax records, and is never shown publicly.</p>
         <h2 className="font-heading text-xl text-foreground">3. Data Security</h2>
         <p>We use industry-standard encryption (SSL/TLS) and secure payment gateways (Razorpay/Stripe) to protect your data.</p>
         <h2 className="font-heading text-xl text-foreground">4. Your Rights</h2>

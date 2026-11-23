@@ -245,6 +245,7 @@ model Donation {
   donorPhone  String?
   isAnonymous Boolean @default(false)
   panNumber   String? // For 80G receipt
+  donorCity   String? // From the donor's IP when they paid; approximate, shown on the live ticker
 
   // Payment
   paymentGateway   PaymentGateway
@@ -298,11 +299,27 @@ model Subscription {
   user   User   @relation(fields: [userId], references: [id])
   userId String
 
+  payments SubscriptionPayment[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([status])
+}
+
+// One row per monthly charge. Kept apart from Donation, which is always a gift to one campaign.
+model SubscriptionPayment {
+  id               String   @id @default(cuid())
+  amount           Decimal  @db.Decimal(12, 2)
+  gatewayPaymentId String   @unique
+
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  subscriptionId String
+
+  createdAt DateTime @default(now())
+
+  @@index([subscriptionId])
 }
 
 model Ngo {

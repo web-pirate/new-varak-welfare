@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const donationSchema = z.object({
-  amount: z.coerce.number().int("Enter a whole rupee amount").min(10, "Minimum donation is ₹10").max(500000),
+  amount: z.coerce.number().int("Enter a whole rupee amount").min(100, "Minimum donation is ₹100").max(500000),
   tipAmount: z.coerce.number().int().min(0).max(100000).default(0),
   campaignId: z.string().min(1).max(50),
   donorName: z.string().min(2).max(100).optional(),

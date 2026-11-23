@@ -171,7 +171,7 @@ function CampaignCard({ campaign, index }: { campaign: PlaceholderCampaign; inde
           {/* Donors count */}
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Users className="h-3 w-3" />
-            <span>{campaign.donorCount === 0 ? "Be the first to donate" : `${campaign.donorCount} donors`}</span>
+            <span>{campaign.donorCount === 0 ? (Number(campaign.amountRaised) > 0 ? "Donations received" : "Be the first to donate") : campaign.donorCount === 1 ? "1 donor" : `${campaign.donorCount} donors`}</span>
           </div>
         </div>
 

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Stamp } from "@/components/ui/stamp";
 import { formatCurrency } from "@/lib/utils";
 
@@ -22,8 +23,8 @@ export function DonationStamp({
       className="mx-auto"
     >
       <div className="flex h-full flex-col text-center">
-        <div className="min-h-0 flex-1 overflow-hidden bg-varak-primary/10">
-          {image && <img src={image} alt="" className="h-full w-full object-cover object-top" />}
+        <div className="relative min-h-0 flex-1 overflow-hidden bg-varak-primary/10">
+          {image && <Image src={image} alt="" fill sizes="200px" className="object-cover object-top" />}
         </div>
         <p className="mt-2 text-lg font-semibold leading-none text-varak-primary">{formatCurrency(amount)}</p>
         <p className="mt-1 truncate text-xs">for {beneficiaryName}</p>

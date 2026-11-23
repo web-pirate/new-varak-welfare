@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { SubscriptionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { completeDonation, hmacSha256, safeEqual } from "@/lib/payments";
+import { completeDonation, refundDonation, hmacSha256, safeEqual } from "@/lib/payments";
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,20 +33,15 @@ export async function POST(req: NextRequest) {
     if (eventType === "payment.captured") {
       const payment = payload.payment.entity;
 
-      await completeDonation(payment.order_id, payment.id);
+      if (payment.order_id) await completeDonation(payment.order_id, payment.id);
     }
 
-    if (eventType === "payment.failed") {
-      const payment = payload.payment.entity;
-
-      await prisma.donation.updateMany({
-        // PENDING only: a late failure event must not undo a completed donation
-        where: { gatewayOrderId: payment.order_id, status: "PENDING" },
-        data: {
-          status: "FAILED",
-        },
-      });
+    if (eventType === "refund.processed") {
+      const refund = payload.refund.entity;
+      if (refund.payment_id) await refundDonation(refund.payment_id, Number(refund.amount));
     }
+
+    // payment.failed needs no handling: a failed payment never creates a donation
 
     // Recurring monthly gifts: keep our Subscription row in step with Razorpay
     if (typeof eventType === "string" && eventType.startsWith("subscription.")) {
@@ -61,6 +56,19 @@ export async function POST(req: NextRequest) {
           "subscription.cancelled": "CANCELLED",
           "subscription.completed": "EXPIRED",
         } as Record<string, SubscriptionStatus>)[eventType] ?? null;
+
+      // A monthly charge: record the money once (gatewayPaymentId is unique, so a retry changes nothing)
+      const charge = eventType === "subscription.charged" ? payload.payment?.entity : null;
+      if (charge) {
+        const row = await prisma.subscription.findUnique({ where: { gatewaySubscriptionId: sub.id }, select: { id: true } });
+        // No row yet means verify hasn't run: throw so Razorpay retries after it has
+        if (!row) throw new Error("charge for an unknown subscription");
+        await prisma.subscriptionPayment.upsert({
+          where: { gatewayPaymentId: charge.id },
+          create: { gatewayPaymentId: charge.id, amount: Number(charge.amount) / 100, subscriptionId: row.id },
+          update: {},
+        });
+      }
 
       if (status) {
         await prisma.subscription.updateMany({

@@ -94,9 +94,9 @@ export function FundingCalculator() {
                 step={50000}
                 value={treatmentCost}
                 onChange={(e) => setTreatmentCost(Number(e.target.value))}
-                className="funding-range w-full h-2 appearance-none cursor-pointer bg-border/50 outline-none"
+                className="funding-range w-full h-2 appearance-none cursor-pointer bg-border/50 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-varak-primary"
               />
-              <div className="flex justify-between text-[11px] text-muted-foreground mt-1.5">
+              <div className="flex justify-between text-xs text-muted-foreground mt-1.5">
                 <span>&#8377;1L</span>
                 <span>&#8377;25L</span>
               </div>
@@ -106,7 +106,7 @@ export function FundingCalculator() {
             <div className="mb-6">
               <div className="h-10 flex overflow-hidden">
                 <motion.div
-                  className="h-full flex items-center justify-center text-white text-[11px] font-semibold"
+                  className="h-full flex items-center justify-center text-white text-xs font-semibold"
                   style={{ backgroundColor: "#2E9E9E" }}
                   animate={{ width: `${insurancePct}%` }}
                   transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
@@ -114,7 +114,7 @@ export function FundingCalculator() {
                   Insurance
                 </motion.div>
                 <motion.div
-                  className="h-full flex items-center justify-center text-white text-[11px] font-semibold"
+                  className="h-full flex items-center justify-center text-white text-xs font-semibold"
                   style={{ backgroundColor: "#D4A843" }}
                   animate={{ width: `${savingsPct}%` }}
                   transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
@@ -122,7 +122,7 @@ export function FundingCalculator() {
                   Savings
                 </motion.div>
                 <motion.div
-                  className="h-full flex items-center justify-center text-white text-[11px] font-semibold"
+                  className="h-full flex items-center justify-center text-white text-xs font-semibold"
                   style={{ backgroundColor: "#C2553A" }}
                   animate={{ width: `${gapPct}%` }}
                   transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
@@ -132,15 +132,15 @@ export function FundingCalculator() {
               </div>
               {/* Legend */}
               <div className="flex gap-4 mt-3">
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <div className="w-2.5 h-2.5" style={{ backgroundColor: "#2E9E9E" }} />
                   Insurance (~30%)
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <div className="w-2.5 h-2.5" style={{ backgroundColor: "#D4A843" }} />
                   Savings (~20%)
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <div className="w-2.5 h-2.5" style={{ backgroundColor: "#C2553A" }} />
                   Gap (~50%)
                 </div>

@@ -55,6 +55,13 @@
   --color-varak-cream-dark: oklch(0.93 0.015 70);
   --color-varak-warm: #FDF8F3;
 
+  /* Fluid type scale: 1.2 ratio at 360px -> 1.333 (perfect fourth) at 1280px, 16px base */
+  --text-step-1: clamp(1.2rem, 1.148rem + 0.232vw, 1.333rem);
+  --text-step-2: clamp(1.44rem, 1.308rem + 0.586vw, 1.777rem);
+  --text-step-3: clamp(1.728rem, 1.477rem + 1.114vw, 2.369rem);
+  --text-step-4: clamp(2.074rem, 1.649rem + 1.886vw, 3.158rem);
+  --text-step-5: clamp(2.488rem, 1.814rem + 2.996vw, 4.21rem);
+
   /* Fonts */
   --font-heading: var(--font-sans);
 
@@ -140,6 +147,36 @@
   ::selection {
     background-color: rgba(194, 85, 58, 0.15);
     color: #9A3F2E;
+  }
+}
+
+/* Visible keyboard focus everywhere; components with their own ring classes override this. */
+:focus-visible {
+  outline: 3px solid var(--color-varak-primary);
+  outline-offset: 2px;
+}
+
+/* Skip link: hidden until focused */
+.skip-link {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  background: #fff;
+  color: var(--color-varak-primary-dark);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  border: 2px solid var(--color-varak-primary);
+}
+.skip-link:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

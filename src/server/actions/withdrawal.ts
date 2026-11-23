@@ -26,10 +26,14 @@ export async function requestWithdrawal(input: unknown) {
     async (tx) => {
       const campaign = await tx.campaign.findUnique({
         where: { id: data.campaignId },
-        select: { createdById: true, amountRaised: true },
+        select: { createdById: true, amountRaised: true, status: true },
       });
       if (!campaign || campaign.createdById !== user.id) {
         throw new Error("Campaign not found or unauthorized");
+      }
+
+      if (campaign.status !== "APPROVED" && campaign.status !== "COMPLETED") {
+        throw new Error("Withdrawals are only available for approved campaigns");
       }
 
       const taken = await tx.withdrawal.aggregate({

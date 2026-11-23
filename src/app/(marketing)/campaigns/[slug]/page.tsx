@@ -66,6 +66,12 @@ export default async function CampaignDetailPage({ params }: Props) {
 
   const progress = calculateProgress(campaign.amountRaised, campaign.goalAmount);
   const remaining = amountToGo(campaign.amountRaised, campaign.goalAmount);
+  // Owners and staff can open a campaign before it is live: no donate button until then
+  const open = campaign.status === "APPROVED";
+  const closedNote =
+    campaign.status === "PENDING_REVIEW" ? "Still under review. Donations open as soon as our team approves this campaign."
+    : campaign.status === "COMPLETED" ? "This campaign has reached its goal. Thank you to everyone who gave."
+    : "This campaign isn't accepting donations right now.";
 
   return (
     <>
@@ -130,7 +136,7 @@ export default async function CampaignDetailPage({ params }: Props) {
                       Updates ({campaign.updates.length})
                     </TabsTrigger>
                     <TabsTrigger value="donors">
-                      Donors ({campaign.donations.length})
+                      Donors ({campaign.donorCount})
                     </TabsTrigger>
                     <TabsTrigger value="comments">
                       Comments ({campaign.comments.length})
@@ -172,7 +178,7 @@ export default async function CampaignDetailPage({ params }: Props) {
                   <TabsContent value="donors">
                     {campaign.donations.length === 0 ? (
                       <p className="text-muted-foreground text-sm">
-                        Be the first to donate!
+                        {campaign.donorCount > 0 ? `${campaign.donorCount} people have donated so far.` : "Be the first to donate!"}
                       </p>
                     ) : (
                       <div className="space-y-3">
@@ -278,12 +284,16 @@ export default async function CampaignDetailPage({ params }: Props) {
                   </p>
                 )}
 
+                {open ? (
                 <DonationModal campaignId={campaign.id} campaignTitle={campaign.title} image={campaign.beneficiaryImage} beneficiaryName={campaign.beneficiaryName} donorCount={campaign.donorCount} progress={progress} daysLeft={campaign.endDate ? daysLeft(campaign.endDate) : undefined} quote={campaign.story.slice(0, 140).trim() + "…"} remaining={remaining}>
                   <Button className="w-full bg-varak-primary hover:bg-varak-primary-dark text-white h-12 text-base mb-3">
                     <Heart className="mr-2 h-4 w-4" />
                     Donate Now
                   </Button>
                 </DonationModal>
+                ) : (
+                  <p role="status" className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{closedNote}</p>
+                )}
 
                 {campaign.verificationStatus === "FULLY_VERIFIED" && (
                   <p className="flex items-center gap-1.5 text-sm font-medium text-varak-primary mb-3">
@@ -336,6 +346,7 @@ export default async function CampaignDetailPage({ params }: Props) {
           </div>
         </div>
       </div>
+      {open && (
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 p-3 bg-white/95 backdrop-blur border-t border-foreground/10">
         <DonationModal campaignId={campaign.id} campaignTitle={campaign.title} image={campaign.beneficiaryImage} beneficiaryName={campaign.beneficiaryName} donorCount={campaign.donorCount} progress={progress} daysLeft={campaign.endDate ? daysLeft(campaign.endDate) : undefined} quote={campaign.story.slice(0, 140).trim() + "…"} remaining={remaining}>
           <Button className="w-full bg-varak-primary hover:bg-varak-primary-dark text-white h-12 text-base">
@@ -344,6 +355,7 @@ export default async function CampaignDetailPage({ params }: Props) {
           </Button>
         </DonationModal>
       </div>
+      )}
     </>
   );
 }

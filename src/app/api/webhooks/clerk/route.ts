@@ -2,6 +2,7 @@ import { Webhook } from "svix";
 import { headers } from "next/headers";
 import { WebhookEvent } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
+import { cancelUserSubscriptions } from "@/lib/payments";
 
 export async function POST(req: Request) {
   const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET;
@@ -84,6 +85,7 @@ export async function POST(req: Request) {
   if (eventType === "user.deleted") {
     const { id } = evt.data;
     if (id) {
+      await cancelUserSubscriptions(id); // before the delete: a user with subscriptions can't be removed, and billing must stop
       await prisma.user.delete({
         where: { clerkId: id },
       }).catch(() => {

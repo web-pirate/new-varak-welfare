@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { AwarenessCards } from "@/components/marketing/awareness-cards";
 import {
   Heart,
   ArrowRight,
@@ -339,7 +340,7 @@ export default async function CancerTypesPage() {
         {/* Ribbon bar */}
         <div className="absolute top-0 left-0 right-0 ribbon-bar" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[minmax(0,48rem)_1fr] items-center gap-10">
           <div className="max-w-3xl">
             <div className="flex items-center gap-3 mb-6">
               <Ribbon className="h-5 w-5 text-varak-primary" />
@@ -384,6 +385,7 @@ export default async function CancerTypesPage() {
               </Button>
             </div>
           </div>
+          <AwarenessCards className="hidden lg:flex justify-self-center w-full max-w-[420px] pb-4" />
         </div>
       </section>
 
@@ -581,7 +583,7 @@ export default async function CancerTypesPage() {
                   </div>
                 ))}
               </div>
-              <p className="text-white/50 text-sm mt-6">
+              <p className="text-white/70 text-sm mt-6">
                 If you or someone you know has any of these symptoms persisting for more than
                 2 weeks, please consult a doctor. Early detection saves lives.
               </p>

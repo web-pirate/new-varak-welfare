@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Heart, Users, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -54,10 +55,12 @@ export function CampaignCard({
       {/* Image */}
       <div className="aspect-[4/3] relative bg-gradient-to-br from-varak-primary/5 to-varak-pink/5 overflow-hidden">
         {campaign.beneficiaryImage ? (
-          <img
+          <Image
             src={campaign.beneficiaryImage}
             alt={campaign.beneficiaryName}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
@@ -135,7 +138,7 @@ export function CampaignCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Users className="h-3 w-3" />
-            {campaign.donorCount === 0 ? "Be the first to donate" : `${campaign.donorCount} donors`}
+            {campaign.donorCount === 0 ? (Number(campaign.amountRaised) > 0 ? "Donations received" : "Be the first to donate") : campaign.donorCount === 1 ? "1 donor" : `${campaign.donorCount} donors`}
           </div>
           <span className="text-xs text-muted-foreground">
             {timeAgo(campaign.createdAt)}

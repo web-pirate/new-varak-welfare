@@ -16,7 +16,7 @@ export default async function DonorLeaderboardPage() {
 
   const topDonors = await prisma.donation.groupBy({
     by: ["donorId"],
-    where: { status: "COMPLETED", donorId: { not: null } },
+    where: { status: "COMPLETED", isAnonymous: false, donorId: { not: null } },
     _sum: { amount: true },
     _count: true,
     orderBy: { _sum: { amount: "desc" } },

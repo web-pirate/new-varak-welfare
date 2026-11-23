@@ -11,9 +11,9 @@ import "./stepper.css";
 
 type StepperApi = ReturnType<typeof mountStepper>;
 
-export function MonthlyGivingStepper() {
+export function MonthlyGivingStepper({ initialAmount, autoPay }: { initialAmount?: number; autoPay?: boolean }) {
   const router = useRouter();
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, isLoaded: authLoaded } = useAuth();
   const { isLoaded: razorpayLoaded } = useRazorpay();
   const hostRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<StepperApi | null>(null);
@@ -24,7 +24,7 @@ export function MonthlyGivingStepper() {
     if (!api) return;
 
     if (!isSignedIn) {
-      router.push(`/sign-in?redirect_url=${encodeURIComponent("/monthly-giving")}`);
+      router.push(`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname + window.location.search)}`);
       return;
     }
     if (!razorpayLoaded) {
@@ -78,13 +78,24 @@ export function MonthlyGivingStepper() {
   useEffect(() => {
     const host = hostRef.current!;
     host.innerHTML = STEPPER_HTML; // fresh DOM each mount, so React StrictMode's double mount is safe
-    const api = mountStepper(host, (amount: number) => donateRef.current(amount));
+    const api = mountStepper(host, (amount: number) => donateRef.current(amount), initialAmount);
     apiRef.current = api;
     return () => {
       api.destroy();
       apiRef.current = null;
     };
-  }, []);
+  }, []); // initialAmount only seeds the first mount
 
-  return <div className="mg" ref={hostRef} />;
+  // Coming from the homepage "Start Monthly Giving" button: open checkout straight away
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!autoPay || !initialAmount || autoStarted.current || !authLoaded || !razorpayLoaded) return;
+    autoStarted.current = true;
+    window.scrollTo(0, 0); // checkout opens over the stepper, not over wherever the page landed
+    donateRef.current(initialAmount);
+    window.history.replaceState(null, "", `/monthly-giving?amount=${initialAmount}`); // a refresh must not reopen it
+  }, [autoPay, initialAmount, authLoaded, razorpayLoaded]);
+
+  // min-height: the host is empty until mount, and a short page lets the browser clamp the scroll down to the footer
+  return <div className="mg" ref={hostRef} style={{ minHeight: "100svh" }} />;
 }

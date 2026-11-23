@@ -5,6 +5,7 @@ import { formatCurrency, getInitials } from "@/lib/utils";
 type DonationItem = {
   id: string;
   donorName: string | null;
+  donorCity?: string | null;
   isAnonymous: boolean;
   amount: number | { toNumber(): number } | unknown;
   campaign: { title: string; slug: string };
@@ -41,6 +42,8 @@ function DonationChip({ donation }: { donation: DonationItem }) {
       </div>
       <span className="text-sm whitespace-nowrap">
         <strong className="text-foreground">{name.split(" ")[0]}</strong>
+        {/* City stays hidden for anonymous donors */}
+        {!donation.isAnonymous && donation.donorCity && <span className="text-muted-foreground"> from {donation.donorCity}</span>}
         <span className="text-muted-foreground"> donated </span>
         <strong className="text-varak-primary">{formatCurrency(amount)}</strong>
         <span className="text-muted-foreground"> to </span>

@@ -58,6 +58,7 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en" className={jetbrainsMono.variable}>
         <body className="font-sans antialiased bg-background text-foreground">
+          <a href="#main-content" className="skip-link">Skip to main content</a>
           <TooltipProvider>{children}</TooltipProvider>
           <Analytics />
           <script

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Turnstile } from "@/components/campaigns/turnstile";
 import { useUser } from "@clerk/nextjs";
 import { track } from "@vercel/analytics";
@@ -18,6 +19,7 @@ import { DonationStamp } from "@/components/campaigns/donation-stamp";
 import { ShareButton } from "@/components/campaigns/share-button";
 import { Heart, CheckCircle } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { CONTACT_PHONE } from "@/lib/contact";
 import { useRazorpay } from "@/hooks/use-razorpay";
 import type { RazorpayResponse } from "@/hooks/use-razorpay";
 
@@ -37,7 +39,8 @@ function pickVariant(): Variant {
   }
 }
 
-const PRESET_AMOUNTS = [500, 1000, 2500, 5000, 10000, 25000];
+const MIN_DONATION = 100;
+const PRESET_AMOUNTS = [100, 250, 500, 1000, 2500, 5000];
 
 export function DonationModal({
   campaignId,
@@ -67,8 +70,18 @@ export function DonationModal({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<"form" | "processing" | "success">("form");
-  const [amount, setAmount] = useState("1000");
+  const [step, setStep] = useState<"form" | "processing" | "success" | "confirming">("form");
+  const [amount, setAmount] = useState("500");
+  const [hintFor, setHintFor] = useState("");
+
+  // Nudge only after the donor pauses for 3s on an amount below the minimum
+  useEffect(() => {
+    const n = parseInt(amount);
+    if (!amount || n >= MIN_DONATION) return;
+    const t = setTimeout(() => setHintFor(amount), 3000);
+    return () => clearTimeout(t);
+  }, [amount]);
+  const showMinHint = hintFor === amount && parseInt(amount) < MIN_DONATION;
   const [donorName, setDonorName] = useState("");
   const [donorEmail, setDonorEmail] = useState("");
   const [donorPhone, setDonorPhone] = useState("");
@@ -85,7 +98,7 @@ export function DonationModal({
 
   function reset() {
     setStep("form");
-    setAmount("1000");
+    setAmount("500");
     setDonorName("");
     setDonorEmail("");
     setDonorPhone("");
@@ -103,8 +116,8 @@ export function DonationModal({
 
   async function handleDonate() {
     const numAmount = parseInt(amount);
-    if (!numAmount || numAmount < 10) {
-      setError("Minimum donation is ₹10");
+    if (!numAmount || numAmount < MIN_DONATION) {
+      setError(`Minimum donation is ₹${MIN_DONATION}`);
       return;
     }
     if (!isAnonymous && donorName.trim().length < 2) {
@@ -112,7 +125,7 @@ export function DonationModal({
       return;
     }
     if (!donorEmail && !donorPhone) {
-      setError("Enter a phone number or email for your receipt");
+      setError("Enter a phone number or email so we can reach you about your donation");
       return;
     }
 
@@ -169,8 +182,10 @@ export function DonationModal({
               throw new Error("Verification failed");
             }
           } catch {
-            setError("Payment verification failed. Please contact support.");
-            setStep("form");
+            // Razorpay already took the payment (this handler only runs on success); our webhook records it.
+            // Never return to the form: a live Donate button here invites a second payment.
+            track("payment_verify_failed", { campaignId, variant, amount: numAmount });
+            setStep("confirming");
           }
         },
         prefill: {
@@ -188,7 +203,10 @@ export function DonationModal({
         },
         theme: { color: "#0D503C" },
         modal: {
-          ondismiss: () => setStep("form"),
+          ondismiss: () => {
+            track("payment_dismissed", { campaignId, variant, amount: numAmount });
+            setStep("form");
+          },
         },
       };
 
@@ -196,6 +214,7 @@ export function DonationModal({
       const rzp = new window.Razorpay(options);
       rzp.open();
     } catch (err) {
+      track("payment_error", { campaignId, variant, amount: numAmount });
       setError(err instanceof Error ? err.message : "Something went wrong");
       setStep("form");
     }
@@ -241,7 +260,27 @@ export function DonationModal({
         {children}
       </span>
       <DialogContent className="sm:max-w-md grid-cols-[minmax(0,1fr)]">
-        {step === "success" ? (
+        {step === "confirming" ? (
+          <div className="text-center py-6 space-y-3">
+            <h3 className="font-heading text-xl">Payment received</h3>
+            <p className="text-sm text-muted-foreground">
+              We are confirming your donation. <strong>Please do not pay again.</strong> It will show on the campaign within a few minutes.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              If it has not appeared after an hour, call {CONTACT_PHONE} and keep your payment confirmation from your bank or UPI app.
+            </p>
+            <Button
+              variant="ghost"
+              className="w-full"
+              onClick={() => {
+                setOpen(false);
+                window.location.reload();
+              }}
+            >
+              Close
+            </Button>
+          </div>
+        ) : step === "success" ? (
           <div className="text-center py-6">
             <DonationStamp amount={parseInt(amount)} date={new Date()} beneficiaryName={beneficiaryName ?? "this family"} image={image} />
             <div className="h-4" />
@@ -331,12 +370,15 @@ export function DonationModal({
                 <Label className="text-xs text-muted-foreground">Or enter another amount (₹)</Label>
                 <Input
                   type="number"
-                  min={10}
+                  min={MIN_DONATION}
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="Enter amount"
                   className="mt-1"
                 />
+                {showMinHint && (
+                  <p className="text-xs text-red-600 mt-1">Please enter at least ₹{MIN_DONATION}.</p>
+                )}
               </div>
 
               <div className="flex items-center gap-2">
@@ -389,6 +431,10 @@ export function DonationModal({
                   placeholder="Phone number"
                   className="mt-1"
                 />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Never shared, no sales calls.{" "}
+                  <a href="/privacy" target="_blank" className="underline">Privacy</a>
+                </p>
               </div>
 
               {error && (
@@ -413,6 +459,9 @@ export function DonationModal({
                   </>
                 )}
               </Button>
+              <p className="text-xs text-muted-foreground text-center">
+                Payment failed? Your bank returns the money, usually within 5 to 7 working days. Need help? Call {CONTACT_PHONE}.
+              </p>
             </div>
           </>
         )}
@@ -448,7 +497,11 @@ function ExitMessage({ variant, name, image, quote, progress, donorCount, remain
 
   return (
     <div className="text-center space-y-4">
-      {image && <img src={image} alt={name ?? "The patient"} className="w-full h-44 rounded-md object-cover object-top" />}
+      {image && (
+        <div className="relative w-full h-44 overflow-hidden rounded-md">
+          <Image src={image} alt={name ?? "The patient"} fill sizes="(min-width: 640px) 28rem, 100vw" className="object-cover object-top" />
+        </div>
+      )}
       <h3 className="font-heading text-2xl leading-tight">{copy.title}</h3>
       {type === "story" && quote && (
         <p className="text-sm italic text-foreground/80 border-l-2 border-varak-primary pl-3 text-left">&ldquo;{quote}&rdquo;</p>

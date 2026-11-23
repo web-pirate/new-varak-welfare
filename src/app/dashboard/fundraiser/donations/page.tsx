@@ -63,7 +63,7 @@ export default async function FundraiserDonationsPage() {
                       <p className="font-medium">
                         {d.isAnonymous ? "Anonymous" : d.donorName || "Donor"}
                       </p>
-                      {d.donorEmail && (
+                      {d.donorEmail && !d.isAnonymous && (
                         <p className="text-xs text-muted-foreground">
                           {d.donorEmail}
                         </p>

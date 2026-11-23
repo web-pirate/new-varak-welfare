@@ -53,7 +53,7 @@ const donorSteps = [
   {
     step: "2",
     title: "Choose Amount",
-    description: "Pick a preset amount or enter custom. Add optional tip.",
+    description: "Pick a preset amount or enter a custom one.",
   },
   {
     step: "3",
@@ -63,7 +63,7 @@ const donorSteps = [
   {
     step: "4",
     title: "Get Receipt",
-    description: "Receive 80G tax receipt via email for tax benefits.",
+    description: "Download your 80G tax receipt from your dashboard (Past Donations). Sign in before you donate so it is saved to your account.",
   },
 ];
 

@@ -29,7 +29,7 @@ export default async function DashboardLayout({
         userName={`${user.firstName} ${user.lastName || ""}`}
         avatarUrl={user.avatarUrl}
       />
-      <main className="lg:pl-64 pt-16 lg:pt-0">
+      <main id="main-content" className="lg:pl-64 pt-16 lg:pt-0">
         <div className="p-4 md:p-8">{children}</div>
       </main>
     </div>
